@@ -29,6 +29,7 @@ body.touch #pad{display:block}
 #bs.on{background:radial-gradient(circle at 35% 30%,rgba(200,245,255,.8),rgba(40,110,230,.9))}
 body.ttl #pad,body.scr #pad,body.mnu #pad{display:none!important}
 .arrow,.act{position:relative}
+.arrow,#bs,#bj{opacity:.6}   /* beweging-, schiet- en springknop iets doorzichtiger */
 body.tut #pad .arrow:not(.hl),body.tut #pad .act:not(.hl){opacity:.3}
 .hl{opacity:1!important;border-color:#ffe14a!important;animation:hlp .9s ease-in-out infinite}
 @keyframes hlp{0%,100%{box-shadow:0 0 0 3px rgba(255,225,74,.5),0 0 18px 6px rgba(255,225,74,.55);transform:scale(1)}50%{box-shadow:0 0 0 6px rgba(255,225,74,.75),0 0 34px 14px rgba(255,225,74,.9);transform:scale(1.1)}}
@@ -46,7 +47,7 @@ body.nme #ui{display:block}
 
 <style>
 #pad .arrow,#pad .act{border:0!important;font-size:0;color:transparent;box-shadow:none;border-radius:0;
-  background:url(ui3.webp) no-repeat 0 0/calc(var(--b)*4) calc(var(--b)*5);filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
+  background:url(btn4.webp) no-repeat 0 0/calc(var(--b)*4) calc(var(--b)*2);filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
 #pad #al{background-position:0 0}#pad #ar{background-position:calc(var(--b)*-1) 0}#pad #bj{background-position:calc(var(--b)*-2) 0}#pad #bs{background-position:calc(var(--b)*-3) 0}
 #pad #al.on{background-position:0 calc(var(--b)*-1)}#pad #ar.on{background-position:calc(var(--b)*-1) calc(var(--b)*-1)}#pad #bj.on{background-position:calc(var(--b)*-2) calc(var(--b)*-1)}#pad #bs.on{background-position:calc(var(--b)*-3) calc(var(--b)*-1)}
 #pad .arrow.on,#pad .act.on{transform:translateY(3px) scale(.97)}
@@ -114,7 +115,7 @@ async function loadAssets(){
   const [lammert,tvdr,bg,title,mandy,gracht,inf,infx,town,mbg,ucard,umed,useal,uchip,unp,udlg,ufx,lammert2] = await Promise.all([loadImg('lammert4a.webp'),loadImg('tvdr6.webp'),loadImg('bg_gym2.webp'),loadImg('title3.webp'),loadImg('mandy.webp'),loadImg('gracht.webp'),loadImg('inferno.webp'),loadImg('infx.webp'),loadImg('town1.webp'),loadImg('menu_bg.jpg'),loadImg('ui_card.webp'),loadImg('ui_medals.webp'),loadImg('ui_seal.webp'),loadImg('ui_chip.webp'),loadImg('ui_np.webp'),loadImg('ui_dlg.webp'),loadImg('fx.webp'),loadImg('lammert4b.webp')]);
   IMG.lammert = lammert; IMG.lammert2 = lammert2; IMG.tvdr = tvdr; IMG.bg = bg; IMG.title = title; IMG.mandy = mandy; IMG.gracht = gracht; IMG.inf = inf; IMG.infx = infx; IMG.town = town; IMG.mbg = mbg; IMG.card = ucard; IMG.medals = umed; IMG.seal = useal; IMG.chip = uchip; IMG.np = unp; IMG.dlg = udlg; IMG.fx = ufx;
   IMG.ui3 = await loadImg('ui3.webp'); IMG.wood = await loadImg('ui_wood.webp'); IMG.warn = await loadImg('warn.webp'); IMG.camper = await loadImg('camper.webp'); IMG.mark1 = await loadImg('marktron_a1.webp'); IMG.mk = await loadImg('marktron.webp'); IMG.sign1 = await loadImg('sign1.webp'); IMG.sign2 = await loadImg('sign2.webp'); IMG.neontxt = await loadImg('neon_txt.webp'); IMG.fire = await loadImg('fire.webp'); IMG.town2 = await loadImg('town2.webp');
-  IMG.shotfx = await loadImg('shot.webp'); IMG.fx4 = await loadImg('fx4.webp'); IMG.trophy = await loadImg('trophy.webp'); IMG.mandyn = await loadImg('mandy_new.webp'); IMG.mandyp = await loadImg('mandy_port.webp'); IMG.frk = await loadImg('frarken_c.webp'); IMG.frkbg = await loadImg('frarken_bg.webp');
+  IMG.shotfx = await loadImg('shot.webp'); IMG.fx4 = await loadImg('fx4.webp'); IMG.trophy = await loadImg('trophy.webp'); IMG.rang = await loadImg('rang.webp'); IMG.mandyn = await loadImg('mandy_new.webp'); IMG.mandyp = await loadImg('mandy_port.webp'); IMG.frk = await loadImg('frarken_c.webp'); IMG.frkbg = await loadImg('frarken_bg.webp');
   const white = (x,c)=>{ x.globalCompositeOperation='source-in'; x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); };
   IMG.tvdrW = variant(tvdr, white);
   IMG.lammertW = variant(lammert, white);
@@ -205,6 +206,9 @@ cv.addEventListener('pointerup',e=>{ if (!swp) return; const r = cv.getBoundingC
   if (game.state!=='menu') return; if (Math.abs(d)>70) game.menuPage(d<0?1:-1); else game.onTap(s0.x,s0.y); });
 cv.addEventListener('pointercancel',()=>{ swp = null; });
 addEventListener('contextmenu',e=>e.preventDefault());
+{ const _bi = new Image(); _bi.src = 'btn4.webp'; }   // knoppenblad alvast laden
+/* Safari (iOS): knijp- en dubbeltik-zoom blokkeren */
+['gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
 
 /* ---------- 4) geluid (klein, procedureel) ---------- */
 let AC = null, muted = false;
@@ -781,7 +785,7 @@ const game = {
   closeName(){ nameEl.blur(); this.toMenu(); },
   menuTap(x,y){
     const C = META.ui.card;
-    if (x>=480 && x<=800 && y>=10 && y<=72){ this.openBoard(); SFX.ping(); return; }
+    if (x>=520 && x<=760 && y>=0 && y<=82){ this.openBoard(); SFX.ping(); return; }
     if (NAMES_ON && x>=NAME_PL.x && x<=NAME_PL.x+NAME_PL.w && y>=NAME_PL.y && y<=NAME_PL.y+NAME_PL.h){ this.openName('title'); SFX.ping(); return; }
     const n = Math.ceil(MENU.length/MENU_PER);
     if (y>=MENU_FY && y<=MENU_FY+FRH){ if (Math.abs(x-ARR_X[0])<44 && this.menuPg>0){ this.menuPage(-1); return; } if (Math.abs(x-ARR_X[1])<44 && this.menuPg<n-1){ this.menuPage(1); return; } }
@@ -1797,7 +1801,7 @@ function drawMenu(g){
   if (!menuArt) buildMenuArt();
   ctx.drawImage(IMG.mbg,0,0,IMG.mbg.width,IMG.mbg.height,0,0,W,H);
   menuSmoke(g.t);
-  txt('LEVELMENU',640,102,64,{silk:true,fill:'#ffe6b0',shadow:'rgba(20,6,24,.95)',sd:4});
+  txt('LEVELMENU',640,150,64,{silk:true,fill:'#ffe6b0',shadow:'rgba(20,6,24,.95)',sd:4});
   const n = Math.ceil(MENU.length/MENU_PER);
   for (let p=Math.max(0,Math.floor(g.menuDisp)); p<=Math.min(n-1,Math.ceil(g.menuDisp)); p++)
     for (let k=0;k<MENU_PER;k++){ const i = p*MENU_PER+k; if (i<MENU.length) drawMenuCard(g,i,menuCX(k)+(p-g.menuDisp)*W); }
@@ -1811,13 +1815,15 @@ function drawMenu(g){
     txt(playerName,px+pw/2,py+ph*.4,fitSilk(playerName,22,pw-26),{silk:true,fill:MENU_LIGHT,shadow:'rgba(20,6,24,.9)',sd:2});
     txt('NAAM WIJZIGEN',px+pw/2,py+ph*.78,10,{silk:true,fill:'#e8c9a6',shadow:'rgba(20,6,24,.9)',sd:2});
   }
-  { const p = .5+.5*Math.sin(g.t*3);   // RANGLIJST: bekertje + tekst, samen gecentreerd, lichten zacht op
-    const th = 46, tw = IMG.trophy.width*th/IMG.trophy.height, gap = 12;
-    ctx.save(); ctx.font = '700 22px Silkscreen, monospace'; const lw = ctx.measureText('RANGLIJST').width; ctx.restore();
-    const x0 = 640-(tw+gap+lw)/2, tx = x0+tw+gap+lw/2, ty = 42, tcy = ty-2+Math.sin(g.t*3)*1.5;
-    ctx.save(); ctx.shadowColor = 'rgba(255,196,70,'+(.55+.4*p).toFixed(2)+')'; ctx.shadowBlur = 14+26*p; ctx.drawImage(IMG.trophy,x0,tcy-th/2,tw,th);
-    txt('RANGLIJST',tx,ty,22,{silk:true,fill:p>.5?'#fff6d8':MENU_LIGHT,shadow:'rgba(20,6,24,.9)',sd:2}); ctx.restore();
-    ctx.save(); ctx.globalAlpha = .6*p; ctx.shadowColor = 'rgba(255,214,110,1)'; ctx.shadowBlur = 34; txt('RANGLIJST',tx,ty,22,{silk:true,fill:'#ffe9a8'}); ctx.restore(); }
+  { const p = .5+.5*Math.sin(g.t*3);   // RANGLIJST: bord hangt aan kettingen van het plafond, licht zacht op
+    const im = IMG.rang, dw = 180, sc = dw/im.width, cut = 14, dh = (im.height-cut)*sc, dx = W/2-dw/2;
+    const sway = .0185*Math.sin(g.t*1.7)+.005*Math.sin(g.t*2.9+1);   // zacht schommelen aan de kettingen (draaipunt boven het scherm)
+    ctx.save(); ctx.translate(W/2,-60); ctx.rotate(sway); ctx.translate(-W/2,60);
+    ctx.save(); ctx.shadowColor = 'rgba(255,196,70,'+(.25+.35*p).toFixed(2)+')'; ctx.shadowBlur = 8+16*p;
+    ctx.drawImage(im,0,cut,im.width,im.height-cut,dx,0,dw,dh); ctx.restore();
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .22*p;
+    ctx.drawImage(im,0,cut,im.width,im.height-cut,dx,0,dw,dh); ctx.restore();
+    ctx.restore(); }
   txt(isTouch?'TIK OP EEN KAART OM TE STARTEN':'KLIK OP EEN KAART OF DRUK SPATIE',W/2,566,22,{silk:true,fill:MENU_LIGHT,shadow:'rgba(20,8,24,.85)',sd:3});
   if (g.state==='name') drawNamePanel(g);
 }
@@ -2843,7 +2849,7 @@ class Frarken {
     this.pose = null; this.lockFace = false;
   }
   *brain(){
-    const S1 = ['knife','charge','knife','knife','charge'], S2 = ['ham','knife2','charge','ham','knife2','ham','charge'];
+    const S1 = ['knife','charge','knife','knife','charge'], S2 = ['ham','knife','charge','ham','knife','ham','charge'];
     yield* this.sleep(.8);
     while (true){
       const seq = this.phase===2 ? S2 : S1, a = seq[this.si++ % seq.length];
@@ -2896,7 +2902,7 @@ class Frarken {
     this.fx.push({k:'e4',x:hx,y:GROUND-160,t:0},{k:'e3',x:hx-dir*17,y:GROUND-50,t:0,dir});
     yield* this.sleep(.4);
     this.dazed = true; let a = 0;
-    while (a<1.6){ a += this.dt; this.pose = {set:'c1',i:6+Math.floor(a*3.3)%2}; yield; }
+    while (a<2.2){ a += this.dt; this.pose = {set:'c1',i:6+Math.floor(a*3.3)%2}; yield; }
     this.dazed = false;
     this.pose = {set:'idle',i:7}; yield* this.sleep(.28);
     yield* this.boomAtk();
